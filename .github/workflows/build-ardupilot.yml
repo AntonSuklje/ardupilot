@@ -1,0 +1,48 @@
+
+name: Build ArduPlane 4.7.0 - Matek H743
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ardupilot-4.7.0-e70311
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Download ArduPilot source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          Tools/environment_install/install-prereqs-ubuntu.sh -y
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Matek H743
+        run: |
+          ./waf configure --board MatekH743
+
+      - name: Compile ArduPlane
+        run: |
+          ./waf plane
+
+      - name: Check firmware
+        run: |
+          ls -lah build/MatekH743/bin/
+          test -f build/MatekH743/bin/arduplane.apj
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArduPlane-4.7.0-MatekH743
+          path: build/MatekH743/bin/arduplane.apj
+          if-no-files-found: error
+          retention-days: 30
