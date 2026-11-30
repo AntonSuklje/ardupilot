@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - ardupilot-4.7.0-e70311
+      - ardupilot-4.7.0-I2C-AS4525
 
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Install build dependencies
         run: |
